@@ -15,11 +15,13 @@ how long each one lasts, and where the person spends their time in the long run.
   <img src="https://img.shields.io/badge/ONNX_Runtime-CPU-005CED?logo=onnx&logoColor=white" alt="ONNX Runtime">
   <img src="https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white" alt="pytest">
   <img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT License">
+  <a href="https://emotion-dynamics-markov.vercel.app"><img src="https://img.shields.io/badge/live_demo-Vercel-000000?logo=vercel&logoColor=white" alt="Live demo on Vercel"></a>
 </p>
 
 <img src="docs/demo.gif" alt="Web demo: the system tracks a RAVDESS actor's emotion, the transition matrix fills in live, and the truth and system timelines run side by side" width="820">
 
-<sub>Web demo replaying the online system on a 13-minute video of RAVDESS actor 02 (shown at 2× speed).</sub>
+<sub>Web demo replaying the online system on a 13-minute video of RAVDESS actor 02 (shown at 2× speed).<br>
+<b><a href="https://emotion-dynamics-markov.vercel.app">Open the live web demo</a></b></sub>
 
 </div>
 
@@ -231,7 +233,7 @@ transition matrix against the true one:
 Both demos run the same online system (adapter trained without the shown actor,
 minimum-duration decoder, 4 s lag) on a video built like the evaluation videos.
 
-**Web demo** (`web/`). A static page that replays a precomputed run frame by frame:
+**Web demo** (`web/`, live at <https://emotion-dynamics-markov.vercel.app>). A static page that replays a precomputed run frame by frame:
 video with the face box and the committed emotion, per-frame probabilities, the
 transition matrix filling in as transitions are committed, the next-emotion forecast
 from the current row, running accuracy, and a 60-second truth/system timeline.
@@ -301,7 +303,7 @@ Emotion-Dynamics-Markov/
 │   ├── serve.py          # local server with HTTP Range support
 │   ├── live.py           # desktop live demo
 │   └── dashboard.py      # desktop demo layout
-├── web/index.html        # static web demo (data.js and demo.mp4 are generated)
+├── web/                  # static web demo, served by Vercel (vercel.json)
 ├── configs/default.yaml  # every tunable parameter
 ├── tests/                # pytest, no data or weights needed
 ├── docs/                 # README figures and demo GIF
