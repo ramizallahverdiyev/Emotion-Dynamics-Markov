@@ -1,0 +1,49 @@
+# --- Data ----------------------------------------------------------------------
+# RAVDESS videos are CC BY-NC-SA 4.0 and ~570 MB per actor: never committed.
+# `emotion-dynamics download-data` fetches them from Zenodo.
+/data/*
+!/data/README.md
+
+# --- Models --------------------------------------------------------------------
+# Pretrained ONNX weights are downloaded (and checksum-verified) by
+# `emotion-dynamics download-models`; trained adapters are rebuilt by `train`.
+/models/*
+!/models/README.md
+
+# --- Pipeline output -----------------------------------------------------------
+# Feature cache, evaluation tables, figures and the demo video: all reproducible.
+/outputs/*
+!/outputs/.gitkeep
+
+# --- Web demo build artifacts --------------------------------------------------
+# Written by `emotion-dynamics web-export`; the video shows RAVDESS actors.
+/web/demo.mp4
+/web/data.js
+
+# --- Local config --------------------------------------------------------------
+/configs/local.yaml
+
+# --- Python --------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# --- Agent / editor tooling ----------------------------------------------------
+.claude/
+CLAUDE.md
+.vscode/
+.idea/
+
+# --- OS ------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

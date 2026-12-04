@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emotion-dynamics"
+version = "1.0.0"
+description = "Frame-level facial emotion tracking in video and Markov-chain modelling of emotion transitions."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ramiz Allahverdiyev" }]
+dependencies = [
+    "numpy>=1.26",
+    "opencv-python>=4.8",
+    "onnxruntime>=1.17",
+    "pandas>=2.1",
+    "matplotlib>=3.8",
+    "networkx>=3.2",
+    "pillow>=10.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+emotion-dynamics = "emotion_dynamics.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

@@ -1,0 +1,41 @@
+# Default pipeline configuration. Copy to configs/local.yaml (gitignored) to override,
+# then pass `--config configs/local.yaml`. Relative paths resolve against the repo root.
+
+paths:
+  data_dir: data/ravdess        # RAVDESS clips, one Actor_XX/ folder per actor
+  models_dir: models            # ONNX weights and trained adapters
+  outputs_dir: outputs          # feature cache, evaluation, figures, demo video
+  web_dir: web                  # static web demo
+
+# RAVDESS actors used (odd = male, even = female). The video-only speech clips
+# (file names starting with 02-01-) of each actor are used.
+actors: ["01", "02", "06", "07", "08", "12"]
+
+recognition:
+  face_score: 0.8               # YuNet confidence threshold
+  crop_margin: 0.1              # face crop margin, fraction of the box side
+  detect_width: 640             # frames are downscaled to this width for detection
+
+adapter:                        # per-person baseline + softmax regression
+  l2: 0.01
+  iterations: 3000
+  learning_rate: 0.1
+
+simulation:                     # long synthetic video built from a known Markov chain
+  episodes: 150
+  seed: 7
+  fps: 29.97
+
+smoothing:
+  min_duration_s: 3.0           # minimum emotion episode length (HSMM-style Viterbi)
+  expected_dwell_s: 2.0         # sets the switch probability: 1 / (expected_dwell * fps)
+
+live:                           # online decoding for the demos
+  lag_s: 4.0                    # decisions are committed this many seconds late
+  window_s: 20.0                # Viterbi look-back window
+  step: 15                      # re-decode every N frames
+
+demo:
+  actor: "02"
+  width: 960
+  height: 540
