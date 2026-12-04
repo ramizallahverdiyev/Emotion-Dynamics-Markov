@@ -20,7 +20,6 @@ from emotion_dynamics.style import COLORS, NAMES
 
 W, H = 1600, 900
 RGB = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in COLORS]
-TXT = [(95, 99, 104)] + RGB[1:]  # light grey (neutral) is unreadable as text
 BG, CARD, INK, MUTED = (244, 246, 249), (255, 255, 255), (27, 36, 48), (110, 116, 122)
 EMPTY = (240, 243, 245)
 
@@ -74,7 +73,8 @@ class Dashboard:
         im = Image.new("RGB", (W, H), BG)
         d = ImageDraw.Draw(im)
         d.text((24, 18), "Emotion dynamics", font=F["title"], fill=INK)
-        d.text((270, 27), "facial emotion tracking and a live Markov chain of emotion transitions",
+        x_sub = 24 + F["title"].getlength("Emotion dynamics") + 16
+        d.text((x_sub, 27), "facial emotion tracking and a live Markov chain of emotion transitions",
                font=F["sub"], fill=MUTED)
         for i, chip in enumerate([label, f"decisions {lag:g} s behind"]):
             if not chip:
@@ -87,22 +87,26 @@ class Dashboard:
             d.rounded_rectangle([box[0], box[1] + 2, box[2], box[3] + 2], 12, fill=(228, 232, 238))
             d.rounded_rectangle(box, 12, fill=CARD)
         d.text((C_PROB[0] + 14, C_PROB[1] + 10), "Per-frame recognition", font=F["card"], fill=INK)
-        d.text((C_PROB[0] + 220, C_PROB[1] + 13), "this frame, before smoothing",
+        d.text((C_PROB[0] + 26 + F["card"].getlength("Per-frame recognition"), C_PROB[1] + 13),
+               "this frame, before smoothing",
                font=F["s"], fill=MUTED)
         for k in range(K):
             d.text((C_PROB[0] + 18, C_PROB[1] + 44 + k * 23), NAMES[k], font=F["t"], fill=INK)
         d.text((C_MAT[0] + 14, C_MAT[1] + 10), "Transition matrix (live)", font=F["card"], fill=INK)
-        d.text((C_MAT[0] + 230, C_MAT[1] + 13), "row: current emotion → column: next emotion",
+        d.text((C_MAT[0] + 26 + F["card"].getlength("Transition matrix (live)"), C_MAT[1] + 13),
+               "row: current → column: next emotion",
                font=F["s"], fill=MUTED)
         for i in range(K):
             d.text((MX - 12, MY + i * CS + CS // 2), NAMES[i], font=F["t"], fill=INK, anchor="rm")
-            d.text((MX + i * CS + CS // 2, MY - 14), NAMES[i][:5], font=F["s"], fill=INK,
+            d.text((MX + i * CS + CS // 2, MY - 14), NAMES[i][:3], font=F["s"], fill=INK,
                    anchor="mm")
         d.text((C_PRED[0] + 14, C_PRED[1] + 10), "Next emotion", font=F["card"], fill=INK)
-        d.text((C_PRED[0] + 135, C_PRED[1] + 13), "forecast", font=F["s"], fill=MUTED)
+        d.text((C_PRED[0] + 26 + F["card"].getlength("Next emotion"), C_PRED[1] + 13), "forecast",
+               font=F["s"], fill=MUTED)
         d.text((C_STAT[0] + 14, C_STAT[1] + 10), "Statistics", font=F["card"], fill=INK)
         d.text((C_TL[0] + 14, C_TL[1] + 8), "Timeline", font=F["card"], fill=INK)
-        d.text((C_TL[0] + 100, C_TL[1] + 11), "last 60 seconds", font=F["s"], fill=MUTED)
+        d.text((C_TL[0] + 26 + F["card"].getlength("Timeline"), C_TL[1] + 11), "last 60 seconds",
+               font=F["s"], fill=MUTED)
         x = 560
         for k in range(K):
             d.rounded_rectangle([x, C_TL[1] + 12, x + 13, C_TL[1] + 25], 3, fill=RGB[k])
@@ -181,7 +185,7 @@ class Dashboard:
         px, py = C_PRED[0] + 16, C_PRED[1] + 48
         if state is not None:
             row = tracker.P[state]
-            put_text(img, (px, py), f"after {NAMES[state]} →", F["tb"], TXT[state], "lm")
+            put_text(img, (px, py), f"after {NAMES[state]} →", F["tb"], INK, "lm")
             if row.sum() > 0:
                 for r, j in enumerate(np.argsort(row)[::-1][:3]):
                     y = py + 32 + r * 40
