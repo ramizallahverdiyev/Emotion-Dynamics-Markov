@@ -22,13 +22,15 @@ from emotion_dynamics.recognition import baseline_logits, iter_frames, video_fps
 from emotion_dynamics.tracking import LaggedTracker
 
 
-def to_h264(src: Path, dst: Path) -> None:
+def to_h264(src: Path, dst: Path, width: int = 640, crf: int = 26) -> None:
+    """Browser-playable H.264 copy, downscaled to ``width`` (face boxes stay in source pixels)."""
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise RuntimeError("ffmpeg not found on PATH: it is needed to make a browser-playable video")
-    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", str(src), "-an", "-c:v", "libx264",
-                    "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
-                    "-movflags", "+faststart", str(dst)], check=True)
+    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", str(src), "-an",
+                    "-vf", f"scale={width}:-2", "-c:v", "libx264", "-preset", "slow",
+                    "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(dst)],
+                   check=True)
 
 
 def export(cfg, actor: str) -> None:
@@ -63,6 +65,7 @@ def export(cfg, actor: str) -> None:
     web = cfg.web_dir
     (web / "data.js").write_text("window.DATA=" + json.dumps(data, separators=(",", ":")) + ";",
                                  encoding="utf-8")
-    to_h264(video, web / "demo.mp4")
+    dm = cfg["demo"]
+    to_h264(video, web / "demo.mp4", dm.get("web_width", 640), dm.get("web_crf", 26))
     acc = 100 * np.mean(np.array(states) == np.array(truth[:n]))
     print(f"{n} frames, accuracy {acc:.1f}%, {int(tr.counts.sum())} transitions -> {web}")

@@ -37,5 +37,7 @@ live:                           # online decoding for the demos
 
 demo:
   actor: "02"
-  width: 960
+  width: 960                    # rendered demo video (face boxes are in these pixels)
   height: 540
+  web_width: 640                # web copy: H.264, downscaled to keep it ~10 MB
+  web_crf: 26
