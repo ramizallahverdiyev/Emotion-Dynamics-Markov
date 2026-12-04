@@ -1,13 +1,16 @@
 """Precompute the web demo: run the full online system on the demo video, frame by frame.
 
-Writes ``web/data.js`` (``window.DATA = {...}``) and copies the video to
-``web/demo.mp4``. Per frame: face box (in video pixels, -1 if none), the adapter's
+Writes ``web/data.js`` (``window.DATA = {...}``) and ``web/demo.mp4``. OpenCV writes
+MPEG-4 Part 2, which browsers cannot play, so the video is re-encoded to H.264 with
+``ffmpeg`` (must be on PATH). Per frame: face box (in video pixels, -1 if none), the adapter's
 7 probabilities (0..100, before smoothing), the committed state, and the true state.
 """
 from __future__ import annotations
 
 import json
 import shutil
+import subprocess
+from pathlib import Path
 
 import numpy as np
 
@@ -17,6 +20,15 @@ from emotion_dynamics.features import make_recognizer
 from emotion_dynamics.labels import STATES, calibration_clip
 from emotion_dynamics.recognition import baseline_logits, iter_frames, video_fps
 from emotion_dynamics.tracking import LaggedTracker
+
+
+def to_h264(src: Path, dst: Path) -> None:
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise RuntimeError("ffmpeg not found on PATH: it is needed to make a browser-playable video")
+    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", str(src), "-an", "-c:v", "libx264",
+                    "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+                    "-movflags", "+faststart", str(dst)], check=True)
 
 
 def export(cfg, actor: str) -> None:
@@ -51,6 +63,6 @@ def export(cfg, actor: str) -> None:
     web = cfg.web_dir
     (web / "data.js").write_text("window.DATA=" + json.dumps(data, separators=(",", ":")) + ";",
                                  encoding="utf-8")
-    shutil.copyfile(video, web / "demo.mp4")
+    to_h264(video, web / "demo.mp4")
     acc = 100 * np.mean(np.array(states) == np.array(truth[:n]))
     print(f"{n} frames, accuracy {acc:.1f}%, {int(tr.counts.sum())} transitions -> {web}")
