@@ -14,8 +14,8 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:var(--paper);overflow:hidden}
   body{font-family:var(--body);color:var(--ink)}
-  #stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center;
-         display:grid;grid-template-columns:960px 564px;grid-template-rows:64px 540px 230px;gap:16px;
+  #stage{width:1600px;height:930px;position:absolute;left:50%;top:50%;transform-origin:center;
+         display:grid;grid-template-columns:960px 564px;grid-template-rows:64px 540px 230px 36px;gap:16px;
          align-content:center;justify-content:center}
   .box{background:var(--surface);border:1.5px solid var(--ink);border-radius:3px}
   .hd{display:flex;align-items:baseline;gap:12px;padding:10px 18px 9px;border-bottom:1px solid var(--rule)}
@@ -59,7 +59,7 @@
   .vbar .trk div{width:100%;height:5px;background:rgba(255,255,255,.35);position:relative}
   .vbar .trk i{position:absolute;left:0;top:0;bottom:0;background:#fff}
   .vbar .sp{font-family:var(--display);font-weight:700;min-width:30px;text-align:right}
-  .credit{position:absolute;right:14px;bottom:52px;font-size:13px;font-weight:500;color:rgba(27,36,48,.8);text-align:right;line-height:1.35;background:rgba(255,255,255,.88);padding:4px 8px;border-radius:3px}
+  .credit{grid-column:2;margin-top:-8px;font-size:13px;font-weight:500;color:rgba(27,36,48,.75);text-align:right;line-height:1.4}
   .credit a{color:inherit}
   .start{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
   .start div{background:#fff;border:1.5px solid var(--ink);border-radius:3px;padding:14px 22px;
@@ -117,9 +117,6 @@
     <div class="emo"><div><span class="k">System</span><span class="v" id="e_name"></span></div>
       <div class="t"><span class="k">Duration</span><span class="v" id="e_dur"></span></div></div>
     <div class="raw"><div class="rt">Per-frame recognition</div><div class="bars" id="bars"></div></div>
-    <div class="credit">Video: RAVDESS actor 02, <a href="https://doi.org/10.1371/journal.pone.0196391" target="_blank" rel="noopener">Livingstone &amp; Russo (2018)</a>,
-      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a><br>
-      <a href="https://github.com/ramizallahverdiyev/Emotion-Dynamics-Markov" target="_blank" rel="noopener">Source code on GitHub</a></div>
     <div class="start" id="start"><div>Click the video or press space to start</div></div>
     <div class="vbar"><span id="v_t">0:00 / 0:00</span><div class="trk" id="trk"><div><i id="v_p"></i></div></div><span class="sp" id="sp">×1</span></div>
   </div>
@@ -145,6 +142,9 @@
     <div class="body" id="pcards"></div>
     <p class="note" id="pnote"></p>
   </div>
+  <div class="credit">Video: RAVDESS actor 02, <a href="https://doi.org/10.1371/journal.pone.0196391" target="_blank" rel="noopener">Livingstone &amp; Russo (2018)</a>,
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a><br>
+    <a href="https://github.com/ramizallahverdiyev/Emotion-Dynamics-Markov" target="_blank" rel="noopener">Source code on GitHub</a></div>
 </div>
 
 <script src="data.js"></script>
@@ -154,7 +154,7 @@ const C=["#BBBBBB","#DDCC77","#88CCEE","#332288","#CC6677","#999933","#AA4499"];
 const T=DATA, N=T.names, K=7, FPS=T.fps, NF=T.n, $=id=>document.getElementById(id);
 const pct=v=>Math.round(v*100)+"%", dec=v=>v.toFixed(2);
 const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/930);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener("resize",fit);fit();
 
 // ---- computed once: transition events, cumulative accuracy, episode starts ----
@@ -236,7 +236,7 @@ const vid=$("vid"); const speeds=[1,2,4]; let si=0;
 const frameNow=()=>Math.max(0,Math.min(NF-1,Math.floor(vid.currentTime*FPS+1e-3)));
 function loop(){render(frameNow()); if(!vid.paused&&!vid.ended) requestAnimationFrame(loop)}
 function toggle(){ $("start").classList.add("hide"); if(vid.paused){vid.play();requestAnimationFrame(loop)} else vid.pause() }
-$("vbox").addEventListener("click",e=>{if(!e.target.closest("#trk")&&!e.target.closest(".vbar")&&!e.target.closest(".credit"))toggle()});
+$("vbox").addEventListener("click",e=>{if(!e.target.closest("#trk")&&!e.target.closest(".vbar"))toggle()});
 $("trk").addEventListener("click",e=>{$("start").classList.add("hide");const r=e.currentTarget.getBoundingClientRect();
   vid.currentTime=(e.clientX-r.left)/r.width*vid.duration; render(frameNow())});
 vid.addEventListener("seeked",()=>render(frameNow()));
