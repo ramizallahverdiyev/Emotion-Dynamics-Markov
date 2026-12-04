@@ -1,0 +1,64 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite the dataset and models it builds on (see README, Data and model sources)."
+title: "Emotion Dynamics: facial emotion tracking in video and Markov-chain modelling of emotion transitions"
+type: software
+authors:
+  - family-names: Allahverdiyev
+    given-names: Ramiz
+version: 1.0.0
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/ramizallahverdiyev/Emotion-Dynamics-Markov"
+keywords:
+  - facial expression recognition
+  - emotion dynamics
+  - Markov chain
+  - hidden Markov model
+  - Viterbi
+  - RAVDESS
+references:
+  - type: article
+    authors:
+      - family-names: Livingstone
+        given-names: Steven R.
+      - family-names: Russo
+        given-names: Frank A.
+    title: "The Ryerson Audio-Visual Database of Emotional Speech and Song (RAVDESS): A dynamic, multimodal set of facial and vocal expressions in North American English"
+    journal: "PLoS ONE"
+    volume: 13
+    issue: 5
+    start: e0196391
+    year: 2018
+    doi: 10.1371/journal.pone.0196391
+  - type: article
+    authors:
+      - family-names: Savchenko
+        given-names: Andrey V.
+      - family-names: Savchenko
+        given-names: Lyudmila V.
+      - family-names: Makarov
+        given-names: Ilya
+    title: "Classifying emotions and engagement in online learning based on a single facial expression recognition neural network"
+    journal: "IEEE Transactions on Affective Computing"
+    volume: 13
+    issue: 4
+    start: 2132
+    end: 2143
+    year: 2022
+    doi: 10.1109/TAFFC.2022.3188390
+  - type: article
+    authors:
+      - family-names: Wu
+        given-names: Wei
+      - family-names: Peng
+        given-names: Hanyang
+      - family-names: Yu
+        given-names: Shiqi
+    title: "YuNet: A Tiny Millisecond-level Face Detector"
+    journal: "Machine Intelligence Research"
+    volume: 20
+    issue: 5
+    start: 656
+    end: 665
+    year: 2023
+    doi: 10.1007/s11633-023-1423-y
