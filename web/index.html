@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emotion dynamics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Paper background, ink frames, Barlow type. Colours: Paul Tol "muted" (colour-blind safe).
+     Fixed 1600x900 stage scaled to the window: left 960, right 564; rows 64 / 540 / 230. */
+  :root{--paper:#f7f9f8;--surface:#fff;--ink:#1b2430;--rule:#ccd6d8;--ok:#2f7d5b;--bad:#c0392b;--s:#bbbbbb;
+        --display:"Barlow Semi Condensed","Segoe UI",sans-serif;--body:"Barlow","Segoe UI",sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--paper);overflow:hidden}
+  body{font-family:var(--body);color:var(--ink)}
+  #stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center;
+         display:grid;grid-template-columns:960px 564px;grid-template-rows:64px 540px 230px;gap:16px;
+         align-content:center;justify-content:center}
+  .box{background:var(--surface);border:1.5px solid var(--ink);border-radius:3px}
+  .hd{display:flex;align-items:baseline;gap:12px;padding:10px 18px 9px;border-bottom:1px solid var(--rule)}
+  .hd h2{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.1px}
+  .hd span{font-size:16px;font-weight:500}
+  .note{font-size:15px;font-weight:500;line-height:1.45;margin-top:12px}
+
+  .title{display:flex;flex-direction:column;justify-content:center}
+  .title h1{font-family:var(--display);font-weight:700;font-size:34px;line-height:1;letter-spacing:-.3px}
+  .title p{font-size:17px;font-weight:500;margin-top:5px}
+
+  .strip{display:flex;align-items:stretch;border-left-width:12px;border-left-color:var(--s);overflow:hidden}
+  .strip .cell{flex:1 1 0;padding:7px 14px;border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center}
+  .strip .k{font-size:15px;font-weight:600;line-height:1.15}
+  .strip .v{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}
+  .strip .dec{flex:1.5 1 0;border-right:none;color:#fff;background:var(--ok)}
+  .strip .dec .k{color:rgba(255,255,255,.88)}
+
+  /* video */
+  .video{position:relative;overflow:hidden;cursor:pointer}
+  .video video{width:957px;height:537px;object-fit:cover;display:block;background:#fff}
+  .face{position:absolute;border:3px solid var(--s);border-radius:2px;pointer-events:none}
+  .emo{position:absolute;left:18px;top:18px;display:flex;align-items:stretch;background:#fff;border:1.5px solid var(--ink);
+       border-left:12px solid var(--s);border-radius:3px;pointer-events:none}
+  .emo div{padding:7px 14px}
+  .emo .k{display:block;font-size:15px;font-weight:600}
+  .emo .v{font-family:var(--display);font-weight:800;font-size:38px;line-height:1}
+  .emo .t{border-left:1px solid var(--rule);min-width:96px}
+  .emo .t .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+  .raw{position:absolute;left:18px;bottom:56px;width:300px;pointer-events:none}
+  .raw .rt{font-family:var(--display);font-weight:700;font-size:18px;margin-bottom:6px}
+  .bars .r{display:grid;grid-template-columns:82px 1fr 46px;gap:8px;align-items:center;height:22px}
+  .bars .n{font-family:var(--display);font-weight:600;font-size:16px}
+  .bars .r.top .n,.bars .r.top .p{font-weight:800}
+  .bars .t{height:12px;background:rgba(27,36,48,.10)}
+  .bars .t i{display:block;height:100%}
+  .bars .p{font-family:var(--display);font-weight:600;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+  .vbar{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:14px;padding:0 18px;
+        background:linear-gradient(transparent,rgba(27,36,48,.65));color:#fff;font-size:15px;font-weight:600}
+  .vbar .trk{flex:1;height:14px;display:flex;align-items:center;cursor:pointer}
+  .vbar .trk div{width:100%;height:5px;background:rgba(255,255,255,.35);position:relative}
+  .vbar .trk i{position:absolute;left:0;top:0;bottom:0;background:#fff}
+  .vbar .sp{font-family:var(--display);font-weight:700;min-width:30px;text-align:right}
+  .start{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .start div{background:#fff;border:1.5px solid var(--ink);border-radius:3px;padding:14px 22px;
+             font-family:var(--display);font-weight:700;font-size:24px}
+  .start.hide{display:none}
+
+  /* matrix */
+  .matrix .body{padding:14px 18px 0}
+  .mgrid{display:grid;grid-template-columns:82px repeat(7,60px);grid-template-rows:24px repeat(7,50px);gap:3px}
+  .mgrid .ch{font-family:var(--display);font-weight:700;font-size:15px;text-align:center;align-self:end}
+  .mgrid .rh{font-family:var(--display);font-weight:600;font-size:16px;text-align:right;padding-right:10px;align-self:center}
+  .mgrid .rh.cur{font-weight:800;text-decoration:underline;text-decoration-color:var(--s);text-decoration-thickness:4px;text-underline-offset:4px}
+  .cell2{border-radius:2px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:17px;
+         font-variant-numeric:tabular-nums;transition:background-color .35s}
+  .cell2.d{background:repeating-linear-gradient(135deg,#eef2f1 0 5px,#e2e8e6 5px 10px)}
+  .mwrap{position:relative}
+  .rowon{position:absolute;border:3px solid var(--s);border-radius:3px;pointer-events:none}
+  .mfoot{font-size:15px;font-weight:500;padding:12px 18px 0;line-height:1.45}
+
+  /* timeline */
+  .tl .body{padding:10px 18px 8px}
+  .tl .note{margin-top:8px}
+  .lane{display:grid;grid-template-columns:62px 1fr;align-items:center;margin-bottom:6px}
+  .lane span{font-family:var(--display);font-weight:600;font-size:15px}
+  .lstrip{height:24px;display:flex;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;background:#f3f6f5}
+  .lstrip i{height:100%}
+  .axis{display:grid;grid-template-columns:62px 1fr;font-size:14.5px;font-weight:600}
+  .axis div{display:flex;justify-content:space-between}
+
+  /* forecast */
+  .pred .body{padding:12px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;min-height:78px}
+  .pred .note{padding:0 18px}
+  .pc{border-left:6px solid;padding:2px 0 2px 12px}
+  .pc .n{font-family:var(--display);font-weight:700;font-size:21px}
+  .pc .v{font-family:var(--display);font-weight:800;font-size:36px;line-height:1.05;font-variant-numeric:tabular-nums}
+  .empty{font-family:var(--display);font-weight:600;font-size:19px;grid-column:1/-1;align-self:center}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="title">
+    <h1>Emotion dynamics</h1>
+    <p>Facial emotion tracking in video and a Markov chain of emotion transitions</p>
+  </div>
+  <div class="strip box">
+    <div class="cell"><span class="k">Accuracy</span><span class="v" id="s_acc">0%</span></div>
+    <div class="cell"><span class="k">Transitions</span><span class="v" id="s_cnt">0</span></div>
+    <div class="cell dec" id="s_dec"><span class="k">True emotion</span><span class="v" id="s_ok"></span></div>
+  </div>
+
+  <div class="video box" id="vbox">
+    <video id="vid" src="demo.mp4" preload="auto" muted playsinline></video>
+    <div class="face" id="face"></div>
+    <div class="emo"><div><span class="k">System</span><span class="v" id="e_name"></span></div>
+      <div class="t"><span class="k">Duration</span><span class="v" id="e_dur"></span></div></div>
+    <div class="raw"><div class="rt">Per-frame recognition</div><div class="bars" id="bars"></div></div>
+    <div class="start" id="start"><div>Click the video or press space to start</div></div>
+    <div class="vbar"><span id="v_t">0:00 / 0:00</span><div class="trk" id="trk"><div><i id="v_p"></i></div></div><span class="sp" id="sp">×1</span></div>
+  </div>
+
+  <div class="matrix box">
+    <div class="hd"><h2>Transition matrix</h2><span>row: current, column: next emotion</span></div>
+    <div class="body"><div class="mwrap"><div class="mgrid" id="mgrid"></div><div class="rowon" id="rowon"></div></div></div>
+    <div class="mfoot">Each time one emotion ends and another begins, the system adds one transition to that cell. Every row is then divided by its total, so each row sums to 1. The darker the cell, the more often that transition happened.</div>
+  </div>
+
+  <div class="tl box">
+    <div class="hd"><h2>Timeline</h2><span>last 60 seconds</span></div>
+    <div class="body">
+      <div class="lane"><span>truth</span><div class="lstrip" id="l_true"></div></div>
+      <div class="lane"><span>system</span><div class="lstrip" id="l_sys"></div></div>
+      <div class="axis"><span></span><div><span>60 s ago</span><span>45</span><span>30</span><span>15</span><span>now</span></div></div>
+      <p class="note">The top strip is the true emotion of the video, the bottom strip is the system's decision. Decisions come from a minimum-duration hidden Markov model: an emotion must last at least 3 seconds, so the short false jumps that appear while a person speaks are removed. The more alike the two strips, the better the system works.</p>
+    </div>
+  </div>
+
+  <div class="pred box">
+    <div class="hd"><h2>Next emotion</h2><span id="from"></span></div>
+    <div class="body" id="pcards"></div>
+    <p class="note" id="pnote"></p>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+// Paul Tol "muted": sand, cyan, indigo, rose, olive, purple; neutral: Tol grey
+const C=["#BBBBBB","#DDCC77","#88CCEE","#332288","#CC6677","#999933","#AA4499"];
+const T=DATA, N=T.names, K=7, FPS=T.fps, NF=T.n, $=id=>document.getElementById(id);
+const pct=v=>Math.round(v*100)+"%", dec=v=>v.toFixed(2);
+const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();
+
+// ---- computed once: transition events, cumulative accuracy, episode starts ----
+const SYS=T.sys, TRU=T.truth;
+const events=[]; for(let f=1;f<NF;f++) if(SYS[f]!==SYS[f-1]) events.push([f,SYS[f-1],SYS[f]]);
+const cumOk=new Int32Array(NF); for(let f=0,c=0;f<NF;f++){c+=SYS[f]===TRU[f];cumOk[f]=c}
+const runStart=new Int32Array(NF); for(let f=1;f<NF;f++) runStart[f]=SYS[f]===SYS[f-1]?runStart[f-1]:f;
+
+// ---- the matrix DOM is built once; afterwards only the values change ----
+let h=`<div></div>`+N.map(n=>`<div class="ch">${n}</div>`).join("");
+for(let i=0;i<K;i++){h+=`<div class="rh" id="rh${i}">${N[i]}</div>`;
+  for(let j=0;j<K;j++) h+=i==j?`<div class="cell2 d"></div>`:`<div class="cell2" id="c${i}_${j}"></div>`}
+$("mgrid").innerHTML=h;
+$("bars").innerHTML=N.map((n,k)=>`<div class="r" id="br${k}"><span class="n">${n}</span><div class="t"><i id="bi${k}" style="background:${C[k]}"></i></div><span class="p" id="bp${k}"></span></div>`).join("");
+const shade=v=>{if(v<=0)return"#f3f6f5";const t=Math.min(1,v/.6),a=[232,236,235],b=[27,36,48];
+  return`rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(",")})`};
+
+function matrixAt(f){             // probability matrix from the transitions up to frame f
+  const cnt=Array.from({length:K},()=>new Array(K).fill(0)); let n=0;
+  for(const[ef,a,b] of events){if(ef>f)break;cnt[a][b]++;n++}
+  const P=cnt.map(r=>{const s=r.reduce((x,y)=>x+y,0);return r.map(v=>s?v/s:0)});
+  return{P,n};
+}
+
+let lastKey="", lastState=-1, lastTl=-1, lastProb=[];
+function render(f){
+  const st=SYS[f], tr=TRU[f];
+  document.documentElement.style.setProperty("--s",C[st]);
+  // indicators
+  $("s_acc").textContent=Math.round(100*cumOk[f]/(f+1))+"%";
+  const ok=st===tr;
+  $("s_ok").textContent=N[tr]+(ok?", correct":", wrong");
+  $("s_dec").style.background=ok?"var(--ok)":"var(--bad)";
+  // video overlay
+  const b=T.box.slice(4*f,4*f+4), sc=957/(T.width||960), fb=$("face");
+  if(b[0]<0) fb.style.display="none";
+  else Object.assign(fb.style,{display:"block",left:b[0]*sc+"px",top:b[1]*sc+"px",width:b[2]*sc+"px",height:b[3]*sc+"px"});
+  $("e_name").textContent=N[st];
+  $("e_dur").textContent=((f-runStart[f])/FPS).toFixed(1)+" s";
+  let p=T.prob.slice(7*f,7*f+7); if(p[0]<0) p=lastProb.length?lastProb:new Array(7).fill(0); lastProb=p;
+  const best=p.indexOf(Math.max(...p));
+  for(let k=0;k<K;k++){$("bi"+k).style.width=Math.max(1,p[k])+"%";$("bp"+k).textContent=p[k]+"%";
+    $("br"+k).className="r"+(k===best?" top":"")}
+  // matrix and forecast: only when the transition count or the state changes
+  const {P,n}=matrixAt(f), key=n+":"+st;
+  $("s_cnt").textContent=n;
+  if(key!==lastKey){lastKey=key;
+    for(let i=0;i<K;i++){$("rh"+i).className="rh"+(i===st?" cur":"");
+      for(let j=0;j<K;j++){if(i===j)continue;const c=$(`c${i}_${j}`),v=P[i][j];
+        c.style.background=shade(v);c.style.color=v>.3?"#fff":"#1b2430";c.textContent=v>0?dec(v):""}}
+    // frame around the current row: from the row label across 7 cells (60 px cells, 3 px gap)
+    const ref=$(`c${st}_${st===0?1:0}`);           // an off-diagonal cell in that row
+    Object.assign($("rowon").style,{left:(82+3-5)+"px",top:(ref.offsetTop-5)+"px",
+      width:(7*60+6*3+10)+"px",height:(ref.offsetHeight+10)+"px"});
+    const row=P[st], ord=[...row.keys()].filter(j=>j!==st&&row[j]>0).sort((x,y)=>row[y]-row[x]).slice(0,3);
+    $("from").textContent="after "+N[st];
+    if(ord.length){
+      $("pcards").innerHTML=ord.map(j=>`<div class="pc" style="border-color:${C[j]}"><div class="n">${N[j]}</div><div class="v">${pct(row[j])}</div></div>`).join("");
+      $("pnote").textContent=`Read from the "${N[st]}" row of the matrix: so far, ${pct(row[ord[0]])} of the emotions that followed "${N[st]}" were ${N[ord[0]]}. The forecast depends only on the current emotion (the Markov property).`;
+    }else{
+      $("pcards").innerHTML=`<div class="empty">No transition out of "${N[st]}" yet</div>`;
+      $("pnote").textContent="The forecast appears once the system has seen at least one transition out of this emotion. The percentages come from the current emotion's row of the transition matrix.";
+    }
+  }
+  // timeline: refreshed 5 times per second
+  if(Math.abs(f-lastTl)>=6){lastTl=f;
+    const W=Math.round(60*FPS), from=Math.max(0,f-W+1), step=6;
+    for(const[el,seq] of [[$("l_true"),TRU],[$("l_sys"),SYS]]){
+      let o="";const pad=W-(f-from+1);if(pad>0)o+=`<i style="flex:${pad};background:transparent"></i>`;
+      let i=from;while(i<=f){let j=i;while(j<=f&&seq[j]===seq[i])j+=1;o+=`<i style="flex:${j-i};background:${C[seq[i]]}"></i>`;i=j}
+      el.innerHTML=o}
+  }
+  $("v_t").textContent=mmss(f/FPS)+" / "+mmss(NF/FPS);
+  $("v_p").style.width=(100*f/(NF-1))+"%";
+}
+
+// ---- video controls ----
+const vid=$("vid"); const speeds=[1,2,4]; let si=0;
+const frameNow=()=>Math.max(0,Math.min(NF-1,Math.floor(vid.currentTime*FPS+1e-3)));
+function loop(){render(frameNow()); if(!vid.paused&&!vid.ended) requestAnimationFrame(loop)}
+function toggle(){ $("start").classList.add("hide"); if(vid.paused){vid.play();requestAnimationFrame(loop)} else vid.pause() }
+$("vbox").addEventListener("click",e=>{if(!e.target.closest("#trk")&&!e.target.closest(".vbar"))toggle()});
+$("trk").addEventListener("click",e=>{$("start").classList.add("hide");const r=e.currentTarget.getBoundingClientRect();
+  vid.currentTime=(e.clientX-r.left)/r.width*vid.duration; render(frameNow())});
+vid.addEventListener("seeked",()=>render(frameNow()));
+vid.addEventListener("loadeddata",()=>render(0));
+addEventListener("keydown",e=>{
+  if(e.code==="Space"){e.preventDefault();toggle()}
+  else if(e.key==="ArrowRight"){vid.currentTime=Math.min(vid.duration,vid.currentTime+5)}
+  else if(e.key==="ArrowLeft"){vid.currentTime=Math.max(0,vid.currentTime-5)}
+  else if(["1","2","4"].includes(e.key)){vid.playbackRate=+e.key;$("sp").textContent="×"+e.key}
+  else if(e.key==="s"||e.key==="S"){si=(si+1)%speeds.length;vid.playbackRate=speeds[si];$("sp").textContent="×"+speeds[si]}
+});
+render(0);
+</script>
+</body>
+</html>
