@@ -15,10 +15,10 @@
 /outputs/*
 !/outputs/.gitkeep
 
-# --- Web demo build artifacts --------------------------------------------------
-# Written by `emotion-dynamics web-export`; the video shows RAVDESS actors.
-/web/demo.mp4
-/web/data.js
+# --- Web demo ------------------------------------------------------------------
+# web/demo.mp4 (~10 MB, RAVDESS actor 02, CC BY-NC-SA 4.0, credited on the page) and
+# web/data.js are committed on purpose so Vercel can serve the demo with no build step.
+# Regenerate both with `emotion-dynamics web-export`.
 
 # --- Local config --------------------------------------------------------------
 /configs/local.yaml
