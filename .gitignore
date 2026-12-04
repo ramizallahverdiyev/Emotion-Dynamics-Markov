@@ -47,3 +47,7 @@ CLAUDE.md
 Thumbs.db
 desktop.ini
 *.log
+
+# --- Vercel CLI (local link and pulled env files) ----------------------------------
+.vercel
+.env*
