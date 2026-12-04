@@ -116,23 +116,26 @@ def dwell_and_share(R, out):
 
 def ablation(df, out):
     order = list(VARIANTS)
-    g = df.groupby("variant").agg(["mean", "std"]).reindex(order)
-    labels = ["per-frame\nargmax", "HMM\nViterbi", "min-duration\n(offline)", "min-duration\n(online, lag)"]
+    g = df.drop(columns="actor").groupby("variant").agg(["mean", "std"]).reindex(order)
+    labels = ["per-frame\nargmax", "HMM\nViterbi", "min-dur.\noffline", "min-dur.\nonline"]
     colors = [TRUE, TRUE, SYSTEM, SYSTEM]
-    fig, axes = plt.subplots(1, 3, figsize=(16, 4.6))
+    fig, axes = plt.subplots(1, 3, figsize=(16, 4.8), gridspec_kw={"wspace": 0.3})
     specs = [("frame_accuracy", "Frame accuracy (%)", "{:.0f}"),
              ("matrix_r", "Matrix correlation with truth (r)", "{:.2f}"),
              ("transitions", "Detected transitions", "{:.0f}")]
     for ax, (col, title, fmt) in zip(axes, specs):
         m, s = g[(col, "mean")].values, g[(col, "std")].values
         bars = ax.bar(range(4), m, yerr=s, color=colors, capsize=4, ecolor="#666666")
-        for b_, v in zip(bars, m):
-            ax.text(b_.get_x() + b_.get_width() / 2, v * 1.02 + 0.01 * m.max(), fmt.format(v),
+        top = (m + s).max()
+        for b_, v, e in zip(bars, m, s):
+            ax.text(b_.get_x() + b_.get_width() / 2, v + e + 0.02 * top, fmt.format(v),
                     ha="center", va="bottom", fontsize=11)
+        ax.set_ylim(0, top * 1.15)
         if col == "transitions":
             t = df["true_transitions"].mean()
             ax.axhline(t, color=INK, ls="--", lw=1)
-            ax.text(3.45, t, f"true: {t:.0f}", va="bottom", ha="right", fontsize=10)
+            ax.text(2.5, 0.4 * top, f"dashed line:\n{t:.0f} true transitions", ha="center",
+                    fontsize=10)
         ax.set_xticks(range(4), labels, fontsize=10)
         ax.set_title(title)
     fig.suptitle(f"Leave-one-actor-out, mean ± sd over {df.actor.nunique()} actors",
